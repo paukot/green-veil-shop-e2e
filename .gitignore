@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Environment (keep the template, ignore real values)
+.env
+.env.*
+!.env.example
+
+# Playwright artifacts
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# IDE / OS
+.idea/
+.DS_Store
