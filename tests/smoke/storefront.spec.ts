@@ -5,15 +5,14 @@ test.describe('Storefront smoke checks', { tag: '@smoke' }, () => {
     await homePage.goto();
 
     await expect(page).toHaveTitle(/green veil/i);
-    await expect(homePage.homeLink).toBeVisible();
+    await expect(homePage.header.homeLink).toBeVisible();
   });
 
   // Desktop only: the primary nav is CSS-hidden on narrow viewports.
   test('homepage displays the primary navigation', { tag: '@desktop' }, async ({ homePage }) => {
     await homePage.goto();
 
-    // Named: the site has several navigation landmarks (Primary, Footer, Breadcrumb).
-    await expect(homePage.primaryNav).toBeVisible();
+    await expect(homePage.header.primaryNav).toBeVisible();
   });
 
   test('user can open a product page from the catalogue', async ({ page, productsPage }) => {

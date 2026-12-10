@@ -38,4 +38,6 @@ export const env = {
   isCI: !!process.env.CI,
   /** Opt in to the full browser matrix: ALL_BROWSERS=1 npm test */
   allBrowsers: !!process.env.ALL_BROWSERS,
+  /** Tests tagged @write create data on the server, so they only run when asked for. */
+  runWriteTests: !!process.env.RUN_WRITE_TESTS,
 } as const;

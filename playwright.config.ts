@@ -6,12 +6,18 @@ import { env } from './utils/env';
  * chromium only, few workers, read-only tests. See https://playwright.dev/docs/test-configuration.
  */
 
+// A project's grepInvert replaces any config-level one, so every project sets it.
+const defaultExcludes = env.runWriteTests ? [] : [/@write/];
+// The shop accepts five sign-ups a minute, so those tests run in the chromium project only.
+const otherBrowserExcludes = [...defaultExcludes, /@rate-limited/];
+// The primary nav and filter sidebar are hidden below the lg breakpoint, so those checks are tagged @desktop.
+const mobileExcludes = [...otherBrowserExcludes, /@desktop/];
+
 const crossBrowserProjects: NonNullable<PlaywrightTestConfig['projects']> = [
-  { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-  { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-  // The primary nav is CSS-hidden below the lg breakpoint, so desktop-only checks are tagged @desktop.
-  { name: 'mobile-chrome', use: { ...devices['Pixel 7'] }, grepInvert: /@desktop/ },
-  { name: 'mobile-safari', use: { ...devices['iPhone 14'] }, grepInvert: /@desktop/ },
+  { name: 'firefox', use: { ...devices['Desktop Firefox'] }, grepInvert: otherBrowserExcludes },
+  { name: 'webkit', use: { ...devices['Desktop Safari'] }, grepInvert: otherBrowserExcludes },
+  { name: 'mobile-chrome', use: { ...devices['Pixel 7'] }, grepInvert: mobileExcludes },
+  { name: 'mobile-safari', use: { ...devices['iPhone 14'] }, grepInvert: mobileExcludes },
 ];
 
 export default defineConfig({
@@ -40,7 +46,7 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, grepInvert: defaultExcludes },
     // Opt in with ALL_BROWSERS=1 (used by the nightly CI job).
     ...(env.allBrowsers ? crossBrowserProjects : []),
   ],

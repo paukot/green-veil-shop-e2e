@@ -1,24 +1,13 @@
-import type { Locator, Page } from '@playwright/test';
-import { BasePage } from './base.page';
+import { CatalogPage } from './catalog.page';
 
-export class ProductsPage extends BasePage {
+export class ProductsPage extends CatalogPage {
   protected readonly path = '/products';
 
-  readonly productList: Locator;
-  readonly productCards: Locator;
-
-  constructor(page: Page) {
-    super(page);
-    this.productList = page.getByRole('list', { name: 'Products' });
-    // Each card is an <article>; the image link is aria-hidden so role queries skip it.
-    this.productCards = this.productList.getByRole('article');
-  }
-
-  /** Clicks the name link of the first product card and returns that product's name. */
+  /** Opens the first product on the page and returns its name. */
   async openFirstProduct(): Promise<string> {
-    const nameLink = this.productCards.first().getByRole('link').first();
-    const name = (await nameLink.innerText()).trim();
-    await nameLink.click();
+    const card = this.card(0);
+    const name = await card.name();
+    await card.open();
     return name;
   }
 }

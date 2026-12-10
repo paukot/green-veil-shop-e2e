@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { SiteHeader } from './components/site-header';
 
 /**
  * Shared chrome that appears on every storefront page.
@@ -8,16 +9,14 @@ export abstract class BasePage {
   /** Path relative to baseURL, e.g. '/' or '/products'. */
   protected abstract readonly path: string;
 
-  readonly announcementBar: Locator;
-  readonly primaryNav: Locator;
-  readonly homeLink: Locator;
+  readonly header: SiteHeader;
+  readonly footerNav: Locator;
+  readonly breadcrumb: Locator;
 
   constructor(protected readonly page: Page) {
-    // <aside aria-label="Announcement"> exposes the ARIA "complementary" role.
-    this.announcementBar = page.getByRole('complementary', { name: 'Announcement' });
-    // Scope by name: the page can have more than one navigation landmark.
-    this.primaryNav = page.getByRole('navigation', { name: 'Primary' });
-    this.homeLink = page.getByRole('link', { name: 'Green Veil home' });
+    this.header = new SiteHeader(page);
+    this.footerNav = page.getByRole('navigation', { name: 'Footer' });
+    this.breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
   }
 
   async goto(): Promise<void> {

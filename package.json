@@ -13,6 +13,7 @@
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "test:smoke": "playwright test --grep @smoke",
+    "test:write": "RUN_WRITE_TESTS=1 playwright test --grep @write",
     "codegen": "playwright codegen",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit",
@@ -24,6 +25,7 @@
     "e2e"
   ],
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
