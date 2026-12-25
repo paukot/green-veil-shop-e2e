@@ -1,7 +1,15 @@
 # Green Veil Shop E2E
 
-End-to-end tests for the [Green Veil cosmetics storefront](https://greenveil.paulinakot.dev/),
-written with [Playwright](https://playwright.dev) and TypeScript.
+[![Playwright Tests](https://github.com/paukot/green-veil-shop-e2e/actions/workflows/playwright.yml/badge.svg)](https://github.com/paukot/green-veil-shop-e2e/actions/workflows/playwright.yml)
+
+End-to-end and HTTP tests for [Green Veil](https://greenveil.paulinakot.dev/), a cosmetics shop, written
+with [Playwright](https://playwright.dev) and TypeScript.
+
+I built [the shop](https://github.com/paukot/green-veil-shop) in Laravel and Vue, then came back to it as a
+tester. This suite found nine bugs in it. All of them are [fixed](#found-and-fixed), and tests now guard against their return.
+
+- **[Latest test report](https://paukot.github.io/green-veil-shop-e2e/)**, published every night
+- **[Test strategy](docs/test-strategy.md)**: the risks, what is tested where, and what is left out on purpose
 
 ## Quick start
 
@@ -20,6 +28,8 @@ npm test
 | ------------------------- | ---------------------------------------------- |
 | `npm test`                | Run all tests in Chromium                      |
 | `npm run test:smoke`      | Run only tests tagged `@smoke`                 |
+| `npm run test:api`        | Run only the HTTP-level tests                  |
+| `npm run test:write`      | Run the tests that place orders and create accounts |
 | `npm run test:headed`     | Run with a visible browser                     |
 | `npm run test:ui`         | Open Playwright UI mode                        |
 | `npm run codegen`         | Record a test with the code generator          |
@@ -34,6 +44,14 @@ npx playwright install --with-deps
 ALL_BROWSERS=1 npm test
 ```
 
+Run against a local copy of the shop:
+
+```bash
+BASE_URL=https://green-veil-cosmetic-shop.test npm test
+```
+
+The not-found page test needs `APP_DEBUG=false` in the shop, because Laravel shows its own error page in debug mode.
+
 ## Coverage
 
 | Area          | Spec                                  | What is covered                                                        |
@@ -46,8 +64,10 @@ ALL_BROWSERS=1 npm test
 | Product       | `e2e/product.spec.ts`                 | Details, variants, quantity, tabs, gallery, adding to the bag          |
 | Bag           | `e2e/bag/*.spec.ts`                   | Drawer, quantities, removal, save for later, free delivery, promotions |
 | Wishlist      | `e2e/wishlist.spec.ts`                | Empty state, saving, removing                                          |
+| Purchase      | `e2e/purchase.spec.ts`                | Bank transfer order, claiming it by registering, handover to Stripe    |
 | Checkout      | `e2e/checkout.spec.ts`                | Guest entry, validation, delivery fees, empty bag                      |
-| Accounts      | `e2e/auth/*.spec.ts`                  | Sign-in and registration validation                                    |
+| Accounts      | `e2e/auth/*.spec.ts`, `e2e/account/*.spec.ts` | Sign-in and registration validation, past orders, saved addresses |
+| HTTP          | `api/*.spec.ts`                       | Search responses, bag sync validation, CSRF, who can open an order     |
 | Accessibility | `e2e/accessibility.spec.ts`           | axe scans of seven pages (WCAG 2.1 A and AA, serious and critical)     |
 
 ## Tags
@@ -55,10 +75,11 @@ ALL_BROWSERS=1 npm test
 | Tag             | Meaning                                                                        |
 | --------------- | ------------------------------------------------------------------------------ |
 | `@smoke`        | The few journeys that must always work                                         |
-| `@regression`   | Everything else                                                                |
+| `@regression`   | The rest of the read-only tests                                                |
+| `@api`          | Talks to the server directly, without a page                                   |
 | `@desktop`      | Needs a desktop layout; skipped by the mobile projects                         |
 | `@rate-limited` | Sends sign-ups, which the shop limits to five a minute; runs in Chromium only  |
-| `@write`        | Creates data on the server; never runs unless `RUN_WRITE_TESTS=1` is set       |
+| `@write`        | Places orders or creates accounts; runs only when `RUN_WRITE_TESTS=1` is set, in Chromium only |
 
 Because of that limit, leave sign-ups out when repeating the suite to hunt for flaky tests:
 
@@ -73,17 +94,20 @@ npx playwright test --repeat-each=3 --grep-invert @rate-limited
 | `BASE_URL`        | `https://greenveil.paulinakot.dev`   | Must be `https`, or `http` on `localhost`      |
 | `ALL_BROWSERS`    | unset                                | Set to `1` to add Firefox, WebKit and mobile   |
 | `RUN_WRITE_TESTS` | unset                                | Set to `1` to include tests tagged `@write`    |
+| `DEMO_CUSTOMER_EMAIL`, `DEMO_CUSTOMER_PASSWORD` | the shop's public demo login | Only needed for a shop seeded differently |
 
 ## Project layout
 
 ```
 tests/smoke/        fast, read-only checks (@smoke)
 tests/e2e/          user journeys
+tests/api/          HTTP-level checks (@api)
 pages/              page objects (extend BasePage)
 pages/components/   header, product card, filters, bag drawer, mobile menu
 fixtures/index.ts   custom test fixtures; the single import for specs
-test-data/          the few fixed entry points the tests rely on
-utils/              environment loader, money helpers, waiting for server sync
+test-data/          fixed entry points, offer rules, made-up shoppers
+utils/              environment loader, money helpers, CSRF, waiting for server sync
+docs/               test strategy
 ```
 
 ## Test design
@@ -94,23 +118,23 @@ utils/              environment loader, money helpers, waiting for server sync
 - **Arrange through the URL, act through the UI.** Tests deep-link to their starting point and
   only click through the thing they are testing.
 - **No fixed sleeps.** Tests wait for what the user would see, or for the request that saves the
-  bag or wishlist on the server.
+  bag on the server.
 - **Isolated tests.** Each gets a fresh browser context, runs in parallel, and fails on any
   uncaught JavaScript error.
 
-The suite is **read-only against the live site**: it never places orders, creates accounts or
-touches the admin area.
+Pushes and pull requests are **read-only against the live site**. Tests that place orders or create accounts
+run nightly, after the demo shop's own reset. The [test strategy](docs/test-strategy.md) explains why.
 
-## Known issues found
+## Found and fixed
 
-| Area          | Issue                                                                                   | Effect on the suite                          |
-| ------------- | --------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Catalogue     | The price filter does nothing after typing a price (`TypeError: value.trim is not a function`) | Test marked `test.fail` until fixed   |
-| Wishlist      | Opening the wishlist right after saving a product can show it as empty                  | Tests wait for the save to reach the server  |
-| Accessibility | Locked store offers on the bag page fail colour contrast                                | `color-contrast` disabled for that page only |
-| Homepage      | Copying an offer code reports success even when the browser refuses clipboard access    | Test stands in for the clipboard             |
-| Navigation    | Escape does not close a department menu while the pointer rests on its button           | Tested with the keyboard                     |
-| Registration  | When rate limited, the form shows no message                                            | Sign-up tests run in one browser             |
-| Bag           | The bag drawer says "1 items"                                                           | Not asserted                                 |
-| Bag           | "Estimated total" leaves out the €4.99 delivery fee                                     | Not asserted                                 |
-| 404 page      | Logs `TypeError: Failed to construct 'URL': Invalid base URL`                           | Not asserted                                 |
+| Bug | What it meant for shoppers | Guarded by | Fix |
+| --- | --- | --- | --- |
+| Typing a price filter did nothing (`TypeError: value.trim is not a function`) | Shoppers could not filter by price | `catalogue/filters.spec.ts` | [`5d359b8`](https://github.com/paukot/green-veil-shop/commit/5d359b8) |
+| Opening the wishlist right after saving a product could show it as empty | Saved products looked lost | `wishlist.spec.ts` | [`645ffeb`](https://github.com/paukot/green-veil-shop/commit/645ffeb) |
+| Copying an offer code reported success even when the browser refused | Shoppers pasted the wrong thing at checkout | `home.spec.ts` | [`73bd31b`](https://github.com/paukot/green-veil-shop/commit/73bd31b) |
+| Escape did not close a department menu opened by hovering | The menu covered the page for keyboard and zoom users | `navigation.spec.ts` | [`4eab4cf`](https://github.com/paukot/green-veil-shop/commit/4eab4cf) |
+| Sign-up showed no message when rate limited | The button seemed broken | Pest: `CustomerAuthTest` | [`cb4939f`](https://github.com/paukot/green-veil-shop/commit/cb4939f) |
+| Locked store offers failed colour contrast (WCAG 1.4.3) | Hard to read with low vision | `accessibility.spec.ts` | [`4648dda`](https://github.com/paukot/green-veil-shop/commit/4648dda) |
+| The bag's "Estimated total" left out the €4.99 delivery listed above it | The price went up at checkout | `bag/cart.spec.ts` | [`bcb0bf2`](https://github.com/paukot/green-veil-shop/commit/bcb0bf2) |
+| The bag drawer announced "1 items" | Wrong for screen-reader users | `bag/drawer.spec.ts` | [`685e547`](https://github.com/paukot/green-veil-shop/commit/685e547) |
+| The not-found page logged `TypeError: Invalid base URL` | JavaScript error on every mistyped address | Pest: `ErrorPageTest` | [`aa42510`](https://github.com/paukot/green-veil-shop/commit/aa42510) |
