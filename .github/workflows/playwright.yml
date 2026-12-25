@@ -1,32 +1,40 @@
 name: Playwright Tests
 
+# Pushes and pull requests: read-only tests in Chromium.
+# Nightly and manual runs: also the tests that place orders and create accounts, then one
+# combined report on GitHub Pages. The nightly run covers every browser too.
+
 on:
   push:
     branches: [main, master]
   pull_request:
     branches: [main, master]
   schedule:
-    # Nightly full browser matrix (Firefox, WebKit, mobile) at 03:00 UTC
-    - cron: '0 3 * * *'
+    # The demo shop wipes its data at 03:30 UTC behind a maintenance page, so stay clear of it.
+    - cron: '30 4 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # The event name keeps a push from cancelling a nightly run.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  # Repository variable (Settings > Secrets and variables > Actions > Variables).
+  # Empty falls back to the default in utils/env.ts.
+  BASE_URL: ${{ vars.BASE_URL }}
 
 jobs:
   test:
     name: ${{ github.event_name == 'schedule' && 'All browsers' || 'Chromium' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
-      # Repository variable (Settings > Secrets and variables > Actions > Variables).
-      # Empty falls back to the default in utils/env.ts.
-      BASE_URL: ${{ vars.BASE_URL }}
       ALL_BROWSERS: ${{ github.event_name == 'schedule' && '1' || '' }}
+      PLAYWRIGHT_BLOB_OUTPUT_NAME: read-only.zip
     steps:
       - uses: actions/checkout@v7
 
@@ -48,7 +56,7 @@ jobs:
         run: npx playwright install --with-deps ${{ github.event_name == 'schedule' && '' || 'chromium' }}
 
       - name: Run Playwright tests
-        run: npx playwright test
+        run: npm test
 
       - name: Upload HTML report
         if: ${{ !cancelled() }}
@@ -58,10 +66,86 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
-      - name: Upload traces and videos
-        if: ${{ failure() }}
+      - name: Upload report data for merging
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: test-results
-          path: test-results/
-          retention-days: 7
+          name: blob-report-read-only
+          path: blob-report/
+          retention-days: 1
+
+  write:
+    name: Orders and accounts
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_BLOB_OUTPUT_NAME: write.zip
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the tests that create data
+        run: npm run test:write
+
+      - name: Upload report data for merging
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: blob-report-write
+          path: blob-report/
+          retention-days: 1
+
+  publish-report:
+    name: Publish report
+    needs: [test, write]
+    # Also after failures: a report is most useful when something broke.
+    if: ${{ !cancelled() && needs.write.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download report data
+        uses: actions/download-artifact@v8
+        with:
+          pattern: blob-report-*
+          path: all-blob-reports
+          merge-multiple: true
+
+      - name: Merge into one HTML report
+        run: npx playwright merge-reports --reporter html ./all-blob-reports
+
+      - name: Upload to GitHub Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: playwright-report/
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v5
