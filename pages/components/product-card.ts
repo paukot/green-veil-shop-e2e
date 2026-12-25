@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { parseEuro } from '../../utils/money';
-import { waitForSync } from '../../utils/sync';
+import { waitForBagSync } from '../../utils/sync';
 
 /**
  * Matches a card's price paragraph ("€x", "from €x", "€x was €y") and not the
@@ -47,15 +47,13 @@ export class ProductCard {
 
   /** Quick add (single-variant products only). Resolves once the server has the bag. */
   async addToBag(): Promise<void> {
-    const synced = waitForSync(this.root.page(), 'cart');
+    const synced = waitForBagSync(this.root.page());
     await this.quickAddButton.click();
     await synced;
   }
 
-  /** Taps the heart. Resolves once the server has the wishlist. */
+  /** Taps the heart and moves on, like a shopper in a hurry: the wishlist page has to cope with that. */
   async saveToWishlist(): Promise<void> {
-    const synced = waitForSync(this.root.page(), 'favourites');
     await this.favouriteButton.click();
-    await synced;
   }
 }

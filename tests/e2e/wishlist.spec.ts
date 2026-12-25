@@ -38,6 +38,19 @@ test.describe('Wishlist', { tag: '@regression' }, () => {
     },
   );
 
+  // Desktop only, for the header link. No reload and no waiting: this used to open an empty wishlist.
+  test('a product shows up when the wishlist is opened straight after saving it', { tag: '@desktop' }, async ({
+    categoryPage,
+    wishlistPage,
+  }) => {
+    const savedPath = await saveFirstProduct(categoryPage);
+
+    await categoryPage.header.wishlistLink.click();
+
+    await expect(wishlistPage.savedProducts).toHaveCount(1);
+    await expect(wishlistPage.card(0).nameLink).toHaveAttribute('href', savedPath);
+  });
+
   test('removing the only saved product leaves the wishlist empty', async ({ categoryPage, wishlistPage }) => {
     await saveFirstProduct(categoryPage);
     await wishlistPage.goto();

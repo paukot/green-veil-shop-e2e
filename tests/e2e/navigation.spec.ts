@@ -13,7 +13,6 @@ test.describe('Header navigation', { tag: ['@regression', '@desktop'] }, () => {
     }
   });
 
-  // Keyboard, not mouse: while the pointer rests on the button the menu stays open after Escape.
   test('department menu opens from the keyboard and closes with Escape', async ({ page, homePage }) => {
     const button = homePage.header.departmentMenuButton(PARENT_CATEGORY.name);
     const menu = homePage.header.departmentMenu(PARENT_CATEGORY.name);
@@ -25,6 +24,21 @@ test.describe('Header navigation', { tag: ['@regression', '@desktop'] }, () => {
     await page.keyboard.press('Escape');
     await expect(button).toHaveAttribute('aria-expanded', 'false');
     await expect(menu).toBeHidden();
+  });
+
+  test('Escape closes a department menu opened by hovering, until the pointer returns', async ({ page, homePage }) => {
+    const button = homePage.header.departmentMenuButton(PARENT_CATEGORY.name);
+    const menu = homePage.header.departmentMenu(PARENT_CATEGORY.name);
+
+    await button.hover();
+    await expect(menu).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+
+    await homePage.header.homeLink.hover();
+    await button.hover();
+    await expect(menu).toBeVisible();
   });
 
   test('choosing a subcategory from the department menu opens it', async ({ page, homePage }) => {
@@ -66,6 +80,8 @@ test.describe('Site-wide layout', { tag: '@regression' }, () => {
     await homePage.goto();
     const skipLink = page.getByRole('link', { name: 'Skip to main content' });
 
+    // A Tab pressed before the page has rendered would focus nothing.
+    await expect(skipLink).toBeAttached();
     await page.keyboard.press('Tab');
     await expect(skipLink).toBeFocused();
     await expect(skipLink).toBeInViewport();

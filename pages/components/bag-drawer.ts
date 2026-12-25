@@ -5,11 +5,14 @@ export class BagDrawer {
   readonly dialog: Locator;
   readonly viewBagLink: Locator;
   readonly closeButton: Locator;
+  /** The badge next to the title, read out as "2 items". */
+  readonly itemCount: Locator;
 
   constructor(page: Page) {
     this.dialog = page.getByRole('dialog', { name: 'Your bag' });
     this.viewBagLink = this.dialog.getByRole('link', { name: /view bag/i });
     this.closeButton = this.dialog.getByRole('button', { name: 'Close' });
+    this.itemCount = this.dialog.getByText(/^\d+ items?$/);
   }
 
   line(productName: string): Locator {

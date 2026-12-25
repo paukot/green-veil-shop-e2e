@@ -9,6 +9,7 @@ test.describe('Bag drawer', { tag: '@regression' }, () => {
     await test.step('open and close the drawer from the header', async () => {
       await categoryPage.header.bagButton.click();
       await expect(bagDrawer.line(bagItem.name)).toBeVisible();
+      await expect(bagDrawer.itemCount).toHaveText('1 item');
       await bagDrawer.closeButton.click();
       await expect(bagDrawer.dialog).toBeHidden();
     });

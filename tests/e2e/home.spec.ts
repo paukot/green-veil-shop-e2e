@@ -46,6 +46,19 @@ test.describe('Homepage', { tag: '@regression' }, () => {
     expect(await page.evaluate(() => document.documentElement.dataset.copied)).toBe(WELCOME_OFFER.code);
   });
 
+  test('a refused clipboard is reported instead of claiming the code was copied', async ({ page, homePage }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => Promise.reject(new DOMException('Write permission denied.', 'NotAllowedError')) },
+      });
+    });
+    await homePage.goto();
+
+    await homePage.offers.getByRole('button', { name: `Copy code ${WELCOME_OFFER.code}` }).click();
+
+    await expect(page.getByRole('status', { name: 'Copy status' })).toHaveText(`Could not copy code ${WELCOME_OFFER.code}`);
+  });
+
   test('bestsellers load when scrolled into view', async ({ homePage }) => {
     await homePage.goto();
 

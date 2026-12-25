@@ -5,4 +5,5 @@ export const GLOW_OFFER = { name: 'Glow Discount', code: 'GLOW20', rate: 0.2, mi
 /** Orders from this subtotal ship free with standard delivery. */
 export const FREE_DELIVERY_THRESHOLD = 50;
 
+export const STANDARD_DELIVERY_FEE = 4.99;
 export const EXPRESS_DELIVERY_FEE = 9.99;

@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { waitForSync } from '../utils/sync';
+import { waitForBagSync } from '../utils/sync';
 import { BasePage } from './base.page';
 
 export class CartPage extends BasePage {
@@ -63,7 +63,7 @@ export class CartPage extends BasePage {
   /** Raises a line's quantity from 1 to `target`, waiting for the server after each click. */
   async raiseQuantity(line: Locator, target: number): Promise<void> {
     for (let next = 2; next <= target; next++) {
-      const synced = waitForSync(this.page, 'cart');
+      const synced = waitForBagSync(this.page);
       await line.getByRole('button', { name: /^increase quantity/i }).click();
       await synced;
       await expect(this.quantity(line)).toHaveText(String(next));

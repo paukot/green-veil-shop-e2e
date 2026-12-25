@@ -1,5 +1,5 @@
 import { test, expect } from '../../../fixtures';
-import { FREE_DELIVERY_THRESHOLD } from '../../../test-data/promotions';
+import { FREE_DELIVERY_THRESHOLD, STANDARD_DELIVERY_FEE } from '../../../test-data/promotions';
 import { formatEuro, toCents } from '../../../utils/money';
 
 test.describe('Shopping bag', { tag: '@regression' }, () => {
@@ -13,6 +13,13 @@ test.describe('Shopping bag', { tag: '@regression' }, () => {
     await expect(line).toContainText(`Line total ${doubled}`);
     await expect(cartPage.priceBreakdown).toContainText(new RegExp(`Subtotal\\s*${doubled}`));
     await expect(cartPage.header.bagButton).toContainText('2 items');
+  });
+
+  test('the estimated total includes standard delivery', async ({ bagItem, cartPage }) => {
+    await cartPage.goto();
+
+    await expect(cartPage.priceBreakdown).toContainText(new RegExp(`Delivery\\s*${formatEuro(STANDARD_DELIVERY_FEE)}`));
+    await expect(cartPage.estimatedTotal).toHaveText(formatEuro(toCents(bagItem.price + STANDARD_DELIVERY_FEE)));
   });
 
   test('removing the only item empties the bag', async ({ bagItem, cartPage }) => {

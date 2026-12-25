@@ -46,9 +46,9 @@ test.describe('Accessibility', { tag: '@regression' }, () => {
   }) => {
     await cartPage.goto();
     await expect(cartPage.line(bagItem.name)).toBeVisible();
-    // Known issue: locked store offers are dimmed to 70% opacity, which fails contrast.
-    const builder = makeAxeBuilder().disableRules(['color-contrast']);
+    // One cheap item keeps the store offers locked, the state that once failed contrast.
+    await expect(cartPage.offers.filter({ hasText: 'Locked' })).not.toHaveCount(0);
 
-    expect(await seriousViolations(builder)).toEqual([]);
+    expect(await seriousViolations(makeAxeBuilder())).toEqual([]);
   });
 });

@@ -1,12 +1,12 @@
 import type { Page, Response } from '@playwright/test';
 
 /**
- * The bag and the wishlist live in the browser and are copied to the server in the
- * background, while their pages are rendered from the server's copy. Leaving the
- * page before that request finishes loses the change, so wait for it after every one.
+ * The bag lives in the browser and is copied to the server in the background. The Checkout
+ * button waits for that copy, but a test that jumps ahead with `page.goto` does not, so
+ * wait for the request after every change.
  *
  * Call this *before* the click that makes the change, then await the result.
  */
-export function waitForSync(page: Page, list: 'cart' | 'favourites'): Promise<Response> {
-  return page.waitForResponse((response) => response.url().endsWith(`/${list}/sync`) && response.ok());
+export function waitForBagSync(page: Page): Promise<Response> {
+  return page.waitForResponse((response) => response.url().endsWith('/cart/sync') && response.ok());
 }
