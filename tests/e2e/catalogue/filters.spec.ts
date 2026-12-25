@@ -45,8 +45,6 @@ test.describe('Catalogue filters', { tag: '@regression' }, () => {
   });
 
   test('a price range keeps every result inside it', { tag: '@desktop' }, async ({ page, productsPage }) => {
-    // Playwright reports this as soon as it starts passing, so remove the line once the shop is fixed.
-    test.fail(true, 'Shop bug: Apply does nothing after typing a price (TypeError: value.trim is not a function)');
     const range = { min: 10, max: 20 };
     await productsPage.goto();
 
@@ -55,7 +53,9 @@ test.describe('Catalogue filters', { tag: '@regression' }, () => {
     await productsPage.filters.maxPrice.fill(String(range.max));
     await productsPage.filters.apply();
 
-    await expect(page).toHaveURL(/min_price=10&max_price=20/);
+    // Checked separately because the shop does not keep the two in a fixed order.
+    await expect(page).toHaveURL(/[?&]min_price=10(&|$)/);
+    await expect(page).toHaveURL(/[?&]max_price=20(&|$)/);
     await expect(productsPage.filterChip('Price: €10 – €20')).toBeVisible();
     await expect(async () => {
       const prices = await productsPage.currentPrices();
