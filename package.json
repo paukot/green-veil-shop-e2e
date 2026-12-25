@@ -13,6 +13,7 @@
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "test:smoke": "playwright test --grep @smoke",
+    "test:api": "playwright test --project=chromium --grep @api",
     "test:write": "RUN_WRITE_TESTS=1 playwright test --grep @write",
     "codegen": "playwright codegen",
     "report": "playwright show-report",
