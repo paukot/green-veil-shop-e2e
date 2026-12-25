@@ -17,4 +17,10 @@ export class LoginPage extends BasePage {
     this.submitButton = main.getByRole('button', { name: 'Sign In' });
     this.errors = main.getByRole('alert');
   }
+
+  async signIn(email: string, password: string): Promise<void> {
+    await this.email.fill(email);
+    await this.password.fill(password);
+    await this.submitButton.click();
+  }
 }

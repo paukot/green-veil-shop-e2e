@@ -40,4 +40,9 @@ export const env = {
   allBrowsers: !!process.env.ALL_BROWSERS,
   /** Tests tagged @write create data on the server, so they only run when asked for. */
   runWriteTests: !!process.env.RUN_WRITE_TESTS,
+  /** The shop's seeded demo shopper; its README publishes these for visitors to use. */
+  demoCustomer: {
+    email: process.env.DEMO_CUSTOMER_EMAIL || 'customer@example.com',
+    password: process.env.DEMO_CUSTOMER_PASSWORD || 'password',
+  },
 } as const;

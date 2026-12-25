@@ -3,13 +3,13 @@ import { env } from './utils/env';
 
 /**
  * The target is a live public deployment, so the defaults are deliberately gentle:
- * chromium only, few workers, read-only tests. See https://playwright.dev/docs/test-configuration.
+ * chromium only, few workers, and no tests that create data unless asked for. See https://playwright.dev/docs/test-configuration.
  */
 
 // A project's grepInvert replaces any config-level one, so every project sets it.
 const defaultExcludes = env.runWriteTests ? [] : [/@write/];
-// The shop accepts five sign-ups a minute, so those tests run in the chromium project only.
-const otherBrowserExcludes = [...defaultExcludes, /@rate-limited/];
+// Once is enough for tests that create data, use up a rate limit or never open a page.
+const otherBrowserExcludes = [/@write/, /@rate-limited/, /@api/];
 // The primary nav and filter sidebar are hidden below the lg breakpoint, so those checks are tagged @desktop.
 const mobileExcludes = [...otherBrowserExcludes, /@desktop/];
 
@@ -33,11 +33,13 @@ export default defineConfig({
   workers: env.isCI ? 1 : 2,
 
   reporter: env.isCI
-    ? [['github'], ['html', { open: 'never' }]]
+    ? [['github'], ['html', { open: 'never' }], ['blob']]
     : [['list'], ['html', { open: 'never' }]],
 
   use: {
     baseURL: env.baseURL,
+    // Local dev sites use a certificate authority that Node does not know about.
+    ignoreHTTPSErrors: new URL(env.baseURL).hostname.endsWith('.test'),
     actionTimeout: 10_000,
     navigationTimeout: 30_000,
     trace: 'on-first-retry',

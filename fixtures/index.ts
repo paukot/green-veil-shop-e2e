@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect } from '@playwright/test';
+import { AddressesPage } from '../pages/addresses.page';
 import { CartPage } from '../pages/cart.page';
 import { CategoryPage } from '../pages/category.page';
 import { CheckoutPage } from '../pages/checkout.page';
@@ -7,11 +8,15 @@ import { BagDrawer } from '../pages/components/bag-drawer';
 import { MobileMenu } from '../pages/components/mobile-menu';
 import { HomePage } from '../pages/home.page';
 import { LoginPage } from '../pages/login.page';
+import { OrderConfirmationPage } from '../pages/order-confirmation.page';
+import { OrdersPage } from '../pages/orders.page';
 import { ProductPage } from '../pages/product.page';
 import { ProductsPage } from '../pages/products.page';
 import { RegisterPage } from '../pages/register.page';
 import { WishlistPage } from '../pages/wishlist.page';
 import { QUICK_ADD_CATEGORY } from '../test-data/catalogue';
+import { newShopper, type Shopper } from '../test-data/customers';
+import { env } from '../utils/env';
 
 type Fixtures = {
   homePage: HomePage;
@@ -23,10 +28,17 @@ type Fixtures = {
   wishlistPage: WishlistPage;
   loginPage: LoginPage;
   registerPage: RegisterPage;
+  orderConfirmationPage: OrderConfirmationPage;
+  ordersPage: OrdersPage;
+  addressesPage: AddressesPage;
   bagDrawer: BagDrawer;
   mobileMenu: MobileMenu;
   /** Requesting this puts one inexpensive product in the bag before the test starts. */
   bagItem: { name: string; price: number };
+  /** A made-up customer, unique to this test. */
+  shopper: Shopper;
+  /** Requesting this places a guest order by bank transfer and leaves its confirmation page open. Needs @write. */
+  placedOrder: { number: string; id: string };
   /** An accessibility scan of the current page against WCAG 2.1 A and AA. */
   makeAxeBuilder: () => AxeBuilder;
   pageErrorGuard: void;
@@ -65,6 +77,15 @@ export const test = base.extend<Fixtures>({
   registerPage: async ({ page }, use) => {
     await use(new RegisterPage(page));
   },
+  orderConfirmationPage: async ({ page }, use) => {
+    await use(new OrderConfirmationPage(page));
+  },
+  ordersPage: async ({ page }, use) => {
+    await use(new OrdersPage(page));
+  },
+  addressesPage: async ({ page }, use) => {
+    await use(new AddressesPage(page));
+  },
   bagDrawer: async ({ page }, use) => {
     await use(new BagDrawer(page));
   },
@@ -85,11 +106,31 @@ export const test = base.extend<Fixtures>({
     await use(item);
   },
 
+  shopper: async ({}, use) => {
+    await use(newShopper());
+  },
+
+  placedOrder: async ({ page, bagItem, shopper, checkoutPage, orderConfirmationPage }, use) => {
+    await checkoutPage.goto();
+    await expect(page, `checkout should open with ${bagItem.name} in the bag`).toHaveURL('/checkout');
+    await checkoutPage.fillDetails(shopper);
+    await checkoutPage.paymentOption('Direct Bank Transfer').check();
+    await checkoutPage.placeOrderButton.click();
+    await expect(page).toHaveURL(/\/checkout\/success\?order=/);
+    await use({
+      number: await orderConfirmationPage.orderNumber.innerText(),
+      id: new URL(page.url()).searchParams.get('order') ?? '',
+    });
+  },
+
   // Runs for every test: an uncaught JavaScript error fails it, whatever it was checking.
   pageErrorGuard: [
     async ({ page }, use) => {
       const errors: string[] = [];
-      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('pageerror', (error) => {
+        // Only the shop's own errors: the payment test ends on Stripe's page.
+        if (page.url().startsWith(env.baseURL)) errors.push(error.message);
+      });
       await use();
       expect(errors, 'uncaught JavaScript errors on the page').toEqual([]);
     },

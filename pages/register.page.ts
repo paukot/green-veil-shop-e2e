@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import type { Shopper } from '../test-data/customers';
 import { BasePage } from './base.page';
 
 export class RegisterPage extends BasePage {
@@ -22,12 +23,15 @@ export class RegisterPage extends BasePage {
     this.errors = main.getByRole('alert');
   }
 
+  async register({ name, email, password }: Shopper): Promise<void> {
+    await this.fullName.fill(name);
+    await this.email.fill(email);
+    await this.password.fill(password);
+    await this.confirmPassword.fill(password);
+    await this.submit();
+  }
+
   async submit(): Promise<void> {
-    const response = this.page.waitForResponse(
-      (candidate) => candidate.url().endsWith(this.path) && candidate.request().method() === 'POST',
-    );
     await this.submitButton.click();
-    // The page shows nothing when throttled, so say so here instead of timing out on a missing error.
-    expect((await response).status(), 'rate limited: the shop accepts 5 sign-ups a minute').not.toBe(429);
   }
 }

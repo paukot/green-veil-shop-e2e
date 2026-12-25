@@ -12,6 +12,9 @@ export class SiteHeader {
   readonly wishlistLink: Locator;
   readonly bagButton: Locator;
   readonly signInLink: Locator;
+  /** Replaces the sign-in link once signed in. */
+  readonly accountButton: Locator;
+  readonly signOutButton: Locator;
   /** Only rendered on small screens. */
   readonly menuButton: Locator;
 
@@ -28,6 +31,8 @@ export class SiteHeader {
     this.wishlistLink = this.root.getByRole('link', { name: /wishlist/i });
     this.bagButton = this.root.getByRole('button', { name: /shopping bag/i });
     this.signInLink = this.root.getByRole('link', { name: /sign in/i });
+    this.accountButton = this.root.getByRole('button', { name: 'Your account' });
+    this.signOutButton = this.root.getByRole('button', { name: 'Sign out' });
     this.menuButton = this.root.getByRole('button', { name: 'Menu', exact: true });
   }
 
