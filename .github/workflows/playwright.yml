@@ -10,7 +10,7 @@ on:
   pull_request:
     branches: [main, master]
   schedule:
-    # The demo shop wipes its data at 03:30 UTC behind a maintenance page, so stay clear of it.
+    # The demo shop clears its visitors' orders and accounts at 03:30 UTC, so stay clear of it.
     - cron: '30 4 * * *'
   workflow_dispatch:
 
@@ -53,7 +53,7 @@ jobs:
         run: npm run lint
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps ${{ github.event_name == 'schedule' && '' || 'chromium' }}
+        run: npx playwright install --with-deps ${{ github.event_name == 'schedule' && 'chromium firefox webkit' || 'chromium' }}
 
       - name: Run Playwright tests
         run: npm test
