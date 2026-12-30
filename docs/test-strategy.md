@@ -33,8 +33,8 @@ for what only a browser can show.**
 The suite runs against the public site, which is shared with visitors, so:
 
 - Pushes and pull requests run **read-only** tests. They fill a bag, but never place an order.
-- Tests that create data are tagged `@write` and run nightly or by hand. The shop resets itself at
-  03:30 UTC; the run starts at 04:30.
+- Tests that create data are tagged `@write` and run nightly or by hand. The shop clears its
+  visitors' orders and accounts at 03:30 UTC; the run starts at 04:30.
 - Every `@write` test invents its own shopper, so it does not depend on what other runs or visitors left behind.
 - Sign-ups are limited to five a minute per IP address. Tests that use one are tagged `@rate-limited` and run in one browser.
 

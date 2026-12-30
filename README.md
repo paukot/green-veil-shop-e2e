@@ -57,18 +57,18 @@ The not-found page test needs `APP_DEBUG=false` in the shop, because Laravel sho
 | Area          | Spec                                  | What is covered                                                        |
 | ------------- | ------------------------------------- | ---------------------------------------------------------------------- |
 | Smoke         | `smoke/storefront.spec.ts`            | Homepage, primary navigation, opening a product                        |
-| Navigation    | `e2e/navigation.spec.ts`              | Department menus, mobile menu, skip link, footer, 404                  |
-| Homepage      | `e2e/home.spec.ts`                    | Carousel, department tiles, copying an offer code, bestsellers         |
-| Catalogue     | `e2e/catalogue/*.spec.ts`             | Pagination, sorting, filters, empty results, categories and breadcrumb |
+| Navigation    | `e2e/navigation.spec.ts`              | Department menus, mobile menu, skip link, footer, order tracking, 404  |
+| Homepage      | `e2e/home.spec.ts`                    | Opening banner, featured products, department tiles, carousel, copying an offer code |
+| Catalogue     | `e2e/catalogue/*.spec.ts`             | Department links, pagination, sorting, filters, empty results, categories and breadcrumb |
 | Search        | `e2e/search.spec.ts`                  | Suggestions, keyboard selection, results, no matches                   |
-| Product       | `e2e/product.spec.ts`                 | Details, variants, quantity, tabs, gallery, adding to the bag          |
-| Bag           | `e2e/bag/*.spec.ts`                   | Drawer, quantities, removal, save for later, free delivery, promotions |
+| Product       | `e2e/product.spec.ts`                 | Details, delivery terms, variants, quantity, tabs, gallery, adding to the bag |
+| Bag           | `e2e/bag/*.spec.ts`                   | Dropdown and how it closes, quantities, removal, save for later, free delivery, promotions |
 | Wishlist      | `e2e/wishlist.spec.ts`                | Empty state, saving, removing                                          |
 | Purchase      | `e2e/purchase.spec.ts`                | Bank transfer order, claiming it by registering, handover to Stripe    |
 | Checkout      | `e2e/checkout.spec.ts`                | Guest entry, validation, delivery fees, empty bag                      |
 | Accounts      | `e2e/auth/*.spec.ts`, `e2e/account/*.spec.ts` | Sign-in and registration validation, past orders, saved addresses |
 | HTTP          | `api/*.spec.ts`                       | Search responses, bag sync validation, CSRF, who can open an order     |
-| Accessibility | `e2e/accessibility.spec.ts`           | axe scans of seven pages (WCAG 2.1 A and AA, serious and critical)     |
+| Accessibility | `e2e/accessibility.spec.ts`           | axe scans of nine pages and the open bag (WCAG 2.1 A and AA, serious and critical) |
 
 ## Tags
 
@@ -103,7 +103,7 @@ tests/smoke/        fast, read-only checks (@smoke)
 tests/e2e/          user journeys
 tests/api/          HTTP-level checks (@api)
 pages/              page objects (extend BasePage)
-pages/components/   header, product card, filters, bag drawer, mobile menu
+pages/components/   header, product card, filters, bag dropdown, mobile menu
 fixtures/index.ts   custom test fixtures; the single import for specs
 test-data/          fixed entry points, offer rules, made-up shoppers
 utils/              environment loader, money helpers, CSRF, waiting for server sync
@@ -136,5 +136,5 @@ run nightly, after the demo shop's own reset. The [test strategy](docs/test-stra
 | Sign-up showed no message when rate limited | The button seemed broken | Pest: `CustomerAuthTest` | [`cb4939f`](https://github.com/paukot/green-veil-shop/commit/cb4939f) |
 | Locked store offers failed colour contrast (WCAG 1.4.3) | Hard to read with low vision | `accessibility.spec.ts` | [`4648dda`](https://github.com/paukot/green-veil-shop/commit/4648dda) |
 | The bag's "Estimated total" left out the €4.99 delivery listed above it | The price went up at checkout | `bag/cart.spec.ts` | [`bcb0bf2`](https://github.com/paukot/green-veil-shop/commit/bcb0bf2) |
-| The bag drawer announced "1 items" | Wrong for screen-reader users | `bag/drawer.spec.ts` | [`685e547`](https://github.com/paukot/green-veil-shop/commit/685e547) |
+| The bag preview announced "1 items" | Wrong for screen-reader users | `bag/mini-bag.spec.ts` | [`685e547`](https://github.com/paukot/green-veil-shop/commit/685e547) |
 | The not-found page logged `TypeError: Invalid base URL` | JavaScript error on every mistyped address | Pest: `ErrorPageTest` | [`aa42510`](https://github.com/paukot/green-veil-shop/commit/aa42510) |
