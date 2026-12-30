@@ -76,8 +76,9 @@ test.describe('Mobile navigation', { tag: '@regression' }, () => {
 });
 
 test.describe('Site-wide layout', { tag: '@regression' }, () => {
-  test('skip link moves keyboard focus to the main content', async ({ page, homePage }) => {
-    await homePage.goto();
+  test('skip link moves keyboard focus to the main content', async ({ page, loginPage }) => {
+    // Not the homepage: it loads its products late, and that update drops the #hash from the address.
+    await loginPage.goto();
     const skipLink = page.getByRole('link', { name: 'Skip to main content' });
 
     // A Tab pressed before the page has rendered would focus nothing.
@@ -87,7 +88,7 @@ test.describe('Site-wide layout', { tag: '@regression' }, () => {
     await expect(skipLink).toBeInViewport();
 
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/#main-content$/);
+    await expect(page).toHaveURL('/login#main-content');
     await expect(page.getByRole('main')).toBeFocused();
   });
 
@@ -97,6 +98,15 @@ test.describe('Site-wide layout', { tag: '@regression' }, () => {
     for (const { name, href } of [...DEPARTMENT_LINKS, ...CUSTOMER_CARE_LINKS]) {
       await expect(homePage.footerNav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
     }
+  });
+
+  test('tracking an order asks a guest to sign in first', async ({ page, homePage, loginPage }) => {
+    await homePage.goto();
+
+    await homePage.footerNav.getByRole('link', { name: 'Track order' }).click();
+
+    await expect(page).toHaveURL('/login');
+    await expect(loginPage.submitButton).toBeVisible();
   });
 
   test('an unknown address shows the not-found page with a way back', async ({ page }) => {

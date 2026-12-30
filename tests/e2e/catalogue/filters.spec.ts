@@ -19,6 +19,7 @@ test.describe('Catalogue filters', { tag: '@regression' }, () => {
 
   test('filtering by brand shows only that brand', { tag: '@desktop' }, async ({ page, productsPage }) => {
     await productsPage.goto();
+    const brandName = new RegExp(`^${BRAND.name} `);
     const unfilteredTotal = await productsPage.totalResults();
 
     await productsPage.filters.section('Brands').click();
@@ -28,8 +29,9 @@ test.describe('Catalogue filters', { tag: '@regression' }, () => {
     await expect(page).toHaveURL(new RegExp(`brands=${BRAND.slug}`));
     await expect(productsPage.filterChip(`Brand: ${BRAND.name}`)).toBeVisible();
     await expect(productsPage.productCards).not.toHaveCount(0);
-    await expect(productsPage.productCards.filter({ hasNot: page.getByText(BRAND.name, { exact: true }) })).toHaveCount(0);
-    expect(await productsPage.totalResults()).toBeLessThan(unfilteredTotal);
+    // Cards do not name the brand on its own; every product name starts with it.
+    await expect(productsPage.productCards.filter({ hasNot: page.getByRole('heading', { name: brandName }) })).toHaveCount(0);
+    await expect.poll(() => productsPage.totalResults()).toBeLessThan(unfilteredTotal);
   });
 
   test('removing a filter chip widens the results again', async ({ page, productsPage }) => {

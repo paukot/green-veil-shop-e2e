@@ -1,5 +1,6 @@
 import { test, expect } from '../../fixtures';
 import { MULTI_VARIANT_PRODUCT } from '../../test-data/catalogue';
+import { FREE_DELIVERY_THRESHOLD } from '../../test-data/promotions';
 
 const { slug, brand, otherShade } = MULTI_VARIANT_PRODUCT;
 
@@ -8,17 +9,22 @@ test.describe('Product page', { tag: '@regression' }, () => {
     await productPage.open(slug);
   });
 
-  test('shows the breadcrumb, brand, price and availability', async ({ page, productPage }) => {
+  test('shows the breadcrumb, price, availability and delivery terms', async ({ page, productPage }) => {
     const name = (await productPage.heading.textContent())?.trim() ?? '';
 
     await expect(page).toHaveTitle(`${name} · Green Veil`);
     await expect(productPage.breadcrumb.getByRole('listitem').last()).toHaveText(name);
-    await expect(productPage.details.getByRole('link', { name: brand.name, exact: true })).toHaveAttribute(
-      'href',
-      `/products?brands=${brand.slug}`,
-    );
     await expect(productPage.price).toContainText(/€\d+\.\d{2}/);
     await expect(productPage.availability).toHaveText('In stock');
+    await expect(productPage.keyFacts.filter({ hasText: `Free over €${FREE_DELIVERY_THRESHOLD}` })).toBeVisible();
+  });
+
+  test('the specifications link to everything from the same brand', async ({ productPage }) => {
+    await productPage.tab('Specifications').click();
+
+    await expect(
+      productPage.tabPanel('Specifications').getByRole('link', { name: brand.name, exact: true }),
+    ).toHaveAttribute('href', `/products?brands=${brand.slug}`);
   });
 
   test('choosing another shade selects it and updates the price', async ({ productPage }) => {
@@ -84,7 +90,7 @@ test.describe('Product page', { tag: '@regression' }, () => {
 });
 
 test.describe('Buying from the product page', { tag: '@smoke' }, () => {
-  test('adding a chosen shade and quantity opens the bag with that line', async ({ productPage, bagDrawer }) => {
+  test('adding a chosen shade and quantity opens the bag with that line', async ({ productPage, miniBag }) => {
     await productPage.open(slug);
     const name = (await productPage.heading.textContent())?.trim() ?? '';
 
@@ -93,9 +99,9 @@ test.describe('Buying from the product page', { tag: '@smoke' }, () => {
     await expect(productPage.quantity).toHaveText('2');
     await productPage.addToBagButton.click();
 
-    const line = bagDrawer.line(name);
+    const line = miniBag.line(name);
     await expect(line).toContainText(otherShade);
-    await expect(line.getByRole('status', { name: 'Current quantity' })).toHaveText('2');
+    await expect(miniBag.quantity(line)).toHaveText('2');
     await expect(productPage.header.bagButton).toContainText('2 items');
   });
 });

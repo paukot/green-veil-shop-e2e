@@ -51,4 +51,45 @@ test.describe('Accessibility', { tag: '@regression' }, () => {
 
     expect(await seriousViolations(makeAxeBuilder())).toEqual([]);
   });
+
+  test('open bag dropdown has no serious or critical accessibility violations', async ({
+    bagItem,
+    categoryPage,
+    miniBag,
+    makeAxeBuilder,
+  }) => {
+    await categoryPage.header.bagButton.click();
+    await expect(miniBag.line(bagItem.name)).toBeVisible();
+    // It fades in, and half-faded text would fail the contrast rule.
+    await expect(miniBag.root).toHaveCSS('opacity', '1');
+
+    expect(await seriousViolations(makeAxeBuilder())).toEqual([]);
+  });
+
+  test('wishlist with a product has no serious or critical accessibility violations', async ({
+    categoryPage,
+    wishlistPage,
+    makeAxeBuilder,
+  }) => {
+    await categoryPage.open(PARENT_CATEGORY.slug);
+    await categoryPage.card(0).saveToWishlist();
+    await expect(categoryPage.card(0).favouriteButton).toHaveAttribute('aria-pressed', 'true');
+    await wishlistPage.goto();
+    await expect(wishlistPage.savedProducts).toHaveCount(1);
+
+    expect(await seriousViolations(makeAxeBuilder())).toEqual([]);
+  });
+
+  test('checkout has no serious or critical accessibility violations', async ({
+    page,
+    bagItem,
+    checkoutPage,
+    makeAxeBuilder,
+  }) => {
+    await checkoutPage.goto();
+    await expect(page, `checkout should open with ${bagItem.name} in the bag`).toHaveURL('/checkout');
+    await expect(checkoutPage.stepHeading('Payment')).toBeVisible();
+
+    expect(await seriousViolations(makeAxeBuilder())).toEqual([]);
+  });
 });

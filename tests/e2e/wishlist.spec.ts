@@ -13,11 +13,11 @@ async function saveFirstProduct(categoryPage: CategoryPage): Promise<string> {
 }
 
 test.describe('Wishlist', { tag: '@regression' }, () => {
-  test('an empty wishlist invites the shopper to discover products', async ({ page, wishlistPage }) => {
+  test('an empty wishlist leads the shopper to the catalogue', async ({ page, wishlistPage }) => {
     await wishlistPage.goto();
     await expect(wishlistPage.emptyHeading).toBeVisible();
 
-    await wishlistPage.discoverLink.click();
+    await wishlistPage.browseLink.click();
 
     await expect(page).toHaveURL('/products');
   });

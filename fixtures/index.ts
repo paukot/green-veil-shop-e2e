@@ -4,7 +4,7 @@ import { AddressesPage } from '../pages/addresses.page';
 import { CartPage } from '../pages/cart.page';
 import { CategoryPage } from '../pages/category.page';
 import { CheckoutPage } from '../pages/checkout.page';
-import { BagDrawer } from '../pages/components/bag-drawer';
+import { MiniBag } from '../pages/components/mini-bag';
 import { MobileMenu } from '../pages/components/mobile-menu';
 import { HomePage } from '../pages/home.page';
 import { LoginPage } from '../pages/login.page';
@@ -31,7 +31,7 @@ type Fixtures = {
   orderConfirmationPage: OrderConfirmationPage;
   ordersPage: OrdersPage;
   addressesPage: AddressesPage;
-  bagDrawer: BagDrawer;
+  miniBag: MiniBag;
   mobileMenu: MobileMenu;
   /** Requesting this puts one inexpensive product in the bag before the test starts. */
   bagItem: { name: string; price: number };
@@ -86,8 +86,8 @@ export const test = base.extend<Fixtures>({
   addressesPage: async ({ page }, use) => {
     await use(new AddressesPage(page));
   },
-  bagDrawer: async ({ page }, use) => {
-    await use(new BagDrawer(page));
+  miniBag: async ({ page }, use) => {
+    await use(new MiniBag(page));
   },
   mobileMenu: async ({ page }, use) => {
     await use(new MobileMenu(page));

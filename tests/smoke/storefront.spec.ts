@@ -17,7 +17,7 @@ test.describe('Storefront smoke checks', { tag: '@smoke' }, () => {
 
   test('user can open a product page from the catalogue', async ({ page, productsPage }) => {
     await productsPage.goto();
-    await expect(productsPage.productCards.first()).toBeVisible();
+    await expect(productsPage.card(0).root).toBeVisible();
 
     const productName = await productsPage.openFirstProduct();
 

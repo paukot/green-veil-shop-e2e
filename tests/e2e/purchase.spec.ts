@@ -2,7 +2,7 @@ import { test, expect } from '../../fixtures';
 import { STANDARD_DELIVERY_FEE } from '../../test-data/promotions';
 import { formatEuro, toCents } from '../../utils/money';
 
-// These place real orders in the demo shop, which wipes them every night.
+// These place real orders in the demo shop, which clears them every night.
 
 test.describe('Buying as a guest', { tag: '@write' }, () => {
   test('paying by bank transfer places the order and shows what is due', async ({

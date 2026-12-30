@@ -6,13 +6,13 @@ export class WishlistPage extends BasePage {
   protected readonly path = '/favourites';
 
   readonly emptyHeading: Locator;
-  readonly discoverLink: Locator;
+  readonly browseLink: Locator;
   readonly savedProducts: Locator;
 
   constructor(page: Page) {
     super(page);
     this.emptyHeading = page.getByRole('heading', { name: 'Your wishlist is empty' });
-    this.discoverLink = page.getByRole('link', { name: 'Discover products' });
+    this.browseLink = page.getByRole('link', { name: 'Browse products' });
     this.savedProducts = page.getByRole('list', { name: 'Saved products' }).getByRole('article');
   }
 

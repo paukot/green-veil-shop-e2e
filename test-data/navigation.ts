@@ -10,6 +10,7 @@ export const DEPARTMENT_LINKS = [
 ] as const;
 
 export const CUSTOMER_CARE_LINKS = [
+  { name: 'Track order', href: '/account/orders' },
   { name: 'Shopping bag', href: '/cart' },
   { name: 'Wishlist', href: '/favourites' },
   { name: 'Sign in', href: '/login' },

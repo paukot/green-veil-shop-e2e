@@ -13,6 +13,8 @@ export class ProductPage extends BasePage {
   readonly increaseQuantity: Locator;
   readonly decreaseQuantity: Locator;
   readonly addToBagButton: Locator;
+  /** Values of the short facts under the button, e.g. "Free over €50". */
+  readonly keyFacts: Locator;
   readonly gallery: Locator;
   readonly thumbnails: Locator;
   readonly enlargeButton: Locator;
@@ -29,6 +31,7 @@ export class ProductPage extends BasePage {
     this.increaseQuantity = this.details.getByRole('button', { name: /^increase quantity/i });
     this.decreaseQuantity = this.details.getByRole('button', { name: /^decrease quantity/i });
     this.addToBagButton = this.details.getByRole('button', { name: 'Add to bag', exact: true });
+    this.keyFacts = this.details.getByRole('definition');
     this.gallery = page.getByRole('group', { name: 'Product gallery' });
     this.thumbnails = this.gallery.getByRole('button', { name: /^show image \d+ of \d+$/i });
     this.enlargeButton = this.gallery.getByRole('button', { name: /^enlarge image/i });

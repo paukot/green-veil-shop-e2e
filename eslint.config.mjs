@@ -4,7 +4,7 @@ import playwright from 'eslint-plugin-playwright';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['node_modules/', 'playwright-report/', 'test-results/', 'blob-report/']),
+  globalIgnores(['**/.*/', 'node_modules/', 'playwright-report/', 'test-results/', 'blob-report/']),
 
   js.configs.recommended,
   tseslint.configs.recommended,
@@ -19,6 +19,8 @@ export default defineConfig([
       'playwright/no-wait-for-timeout': 'error',
       'playwright/no-force-option': 'error',
       'playwright/no-networkidle': 'error',
+      // Roles, labels and text only: no CSS or XPath.
+      'playwright/no-raw-locators': 'error',
       'playwright/prefer-web-first-assertions': 'error',
       'playwright/require-annotation-reason': 'error',
     },

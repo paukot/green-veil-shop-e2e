@@ -2,18 +2,27 @@ import { test, expect } from '../../fixtures';
 import { WELCOME_OFFER } from '../../test-data/promotions';
 
 test.describe('Homepage', { tag: '@regression' }, () => {
-  test('hero carousel can be paused and moved between slides', async ({ homePage }) => {
+  test('the opening banner leads to the catalogue', async ({ page, homePage, productsPage }) => {
     await homePage.goto();
-    const { hero } = homePage;
+
+    await homePage.shopCollectionLink.click();
+
+    await expect(page).toHaveURL('/products');
+    await expect(productsPage.productCards).not.toHaveCount(0);
+  });
+
+  test('collections carousel can be paused and moved between slides', async ({ homePage }) => {
+    await homePage.goto();
+    const { collections } = homePage;
 
     // Pause first so autoplay cannot change the slide under the assertions.
-    await hero.getByRole('button', { name: 'Pause slideshow' }).click();
-    await expect(hero.getByRole('button', { name: 'Play slideshow' })).toBeVisible();
+    await collections.getByRole('button', { name: 'Pause slideshow' }).click();
+    await expect(collections.getByRole('button', { name: 'Play slideshow' })).toBeVisible();
 
-    await hero.getByRole('button', { name: 'Show slide 3' }).click();
+    await collections.getByRole('button', { name: 'Show slide 3' }).click();
     await expect(homePage.slide(3)).toBeVisible();
 
-    await hero.getByRole('button', { name: 'Next slide' }).click();
+    await collections.getByRole('button', { name: 'Next slide' }).click();
     await expect(homePage.slide(4)).toBeVisible();
   });
 
@@ -59,15 +68,13 @@ test.describe('Homepage', { tag: '@regression' }, () => {
     await expect(page.getByRole('status', { name: 'Copy status' })).toHaveText(`Could not copy code ${WELCOME_OFFER.code}`);
   });
 
-  test('bestsellers load when scrolled into view', async ({ homePage }) => {
+  test('featured products load when scrolled into view', async ({ homePage }) => {
     await homePage.goto();
 
-    await homePage.bestsellersHeading.scrollIntoViewIfNeeded();
+    await homePage.featuredHeading.scrollIntoViewIfNeeded();
 
-    await expect(homePage.bestsellers.getByRole('article')).not.toHaveCount(0);
-    await expect(homePage.bestsellers.getByRole('article').nth(0).getByRole('heading').getByRole('link')).toHaveAttribute(
-      'href',
-      /\/products\/.+/,
-    );
+    await expect(homePage.featuredProducts).not.toHaveCount(0);
+    await expect(homePage.featuredCard(0).nameLink).toHaveAttribute('href', /\/products\/.+/);
+    await expect(homePage.featuredCard(0).price).toBeVisible();
   });
 });

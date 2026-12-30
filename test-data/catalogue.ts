@@ -3,8 +3,8 @@
  * Everything else (counts, prices, names) is read from the page at run time.
  */
 
-/** Every card in this category is single-variant, so it can be added to the bag from the listing. */
-export const QUICK_ADD_CATEGORY = 'shampoos';
+/** The cheapest products here come in one variant, so they can be added to the bag from the listing. */
+export const QUICK_ADD_CATEGORY = 'cleansing-balms';
 
 /** Has a "Shade" selector whose options differ in price, a five-image gallery and a sale price. */
 export const MULTI_VARIANT_PRODUCT = {
@@ -14,7 +14,7 @@ export const MULTI_VARIANT_PRODUCT = {
   otherShade: '03 Burgundy Haze',
 } as const;
 
-/** A brand with several hundred products, so filtering by it leaves a full page of results. */
+/** A brand with more than a hundred products, so filtering by it leaves a full page of results. */
 export const BRAND = { name: 'CeraVe', slug: 'cerave' } as const;
 
 export const PARENT_CATEGORY = { slug: 'makeup', name: 'Makeup' } as const;
